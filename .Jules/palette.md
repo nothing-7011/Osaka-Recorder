@@ -13,3 +13,7 @@
 ## 2024-06-01 - [Consistent Content Rendering]
 **Learning:** When an application generates structured content (like Markdown), rendering it as plain text in secondary views (like History) creates a jarring disconnect and reduces readability compared to the primary view (Overlay).
 **Action:** Use `Markwon` via `AndroidView` consistently across all surfaces where user-generated content is displayed, ensuring `textSize` and `textColor` match the surrounding theme context.
+
+## 2024-06-02 - [Accessible Copy Feedback in Overlays]
+**Learning:** In `FLAG_NOT_FOCUSABLE` overlays where native text selection is impossible, a dedicated Copy button is essential. Standard Toasts may be obscured or detached from the overlay context.
+**Action:** Implement "In-Place" feedback by temporarily swapping the Copy icon to a Checkmark (`Icons.Filled.Done`) and tinting it Green (`Color(0xFF4CAF50)`) for 2 seconds, ensuring immediate and localized confirmation.
