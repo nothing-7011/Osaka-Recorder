@@ -13,3 +13,7 @@
 ## 2024-06-01 - [Consistent Content Rendering]
 **Learning:** When an application generates structured content (like Markdown), rendering it as plain text in secondary views (like History) creates a jarring disconnect and reduces readability compared to the primary view (Overlay).
 **Action:** Use `Markwon` via `AndroidView` consistently across all surfaces where user-generated content is displayed, ensuring `textSize` and `textColor` match the surrounding theme context.
+
+## 2024-06-03 - [Explicit Copy Actions in Overlays]
+**Learning:** Floating windows (overlays) using `FLAG_NOT_FOCUSABLE` prevent native text selection, making content extraction frustratingly impossible for users who need to save or share generated text.
+**Action:** Always provide a dedicated "Copy" button (using `LocalClipboardManager`) with visual feedback (icon swap to checkmark) for any read-only text content displayed within an overlay service.
