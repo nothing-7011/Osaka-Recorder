@@ -17,6 +17,12 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Done
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -108,6 +114,9 @@ class OverlayService : LifecycleService() {
         val scrollState = rememberScrollState()
         val historyFiles = remember { mutableStateListOf<File>() }
         var showHistoryDropdown by remember { mutableStateOf(false) }
+        val clipboardManager = LocalClipboardManager.current
+        val scope = rememberCoroutineScope()
+        var isCopied by remember { mutableStateOf(false) }
 
         // Load initial history
         LaunchedEffect(Unit) {
@@ -232,6 +241,23 @@ class OverlayService : LifecycleService() {
                                 )
                             }
                         }
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    IconButton(onClick = {
+                        clipboardManager.setText(AnnotatedString(displayContent))
+                        isCopied = true
+                        scope.launch {
+                            delay(2000)
+                            isCopied = false
+                        }
+                    }) {
+                        Icon(
+                            imageVector = if (isCopied) Icons.Filled.Done else Icons.Filled.ContentCopy,
+                            contentDescription = if (isCopied) "Copied successfully" else "Copy to clipboard",
+                            tint = if (isCopied) Color(0xFF4CAF50) else Color.LightGray
+                        )
                     }
                 }
 
