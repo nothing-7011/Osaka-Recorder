@@ -15,7 +15,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import kotlinx.coroutines.delay
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -232,6 +237,31 @@ class OverlayService : LifecycleService() {
                                 )
                             }
                         }
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    val clipboardManager = LocalClipboardManager.current
+                    var isCopied by remember { mutableStateOf(false) }
+
+                    if (isCopied) {
+                        LaunchedEffect(Unit) {
+                            delay(2000)
+                            isCopied = false
+                        }
+                    }
+
+                    IconButton(
+                        onClick = {
+                            clipboardManager.setText(AnnotatedString(displayContent))
+                            isCopied = true
+                        }
+                    ) {
+                        Icon(
+                            imageVector = if (isCopied) Icons.Default.Done else Icons.Default.ContentCopy,
+                            contentDescription = if (isCopied) "Copied successfully" else "Copy to clipboard",
+                            tint = if (isCopied) Color(0xFF4CAF50) else Color.LightGray
+                        )
                     }
                 }
 
