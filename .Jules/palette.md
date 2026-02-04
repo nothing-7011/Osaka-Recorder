@@ -13,3 +13,7 @@
 ## 2024-06-01 - [Consistent Content Rendering]
 **Learning:** When an application generates structured content (like Markdown), rendering it as plain text in secondary views (like History) creates a jarring disconnect and reduces readability compared to the primary view (Overlay).
 **Action:** Use `Markwon` via `AndroidView` consistently across all surfaces where user-generated content is displayed, ensuring `textSize` and `textColor` match the surrounding theme context.
+
+## 2024-06-03 - [Micro-Interaction: Copy Feedback]
+**Learning:** For transient actions like "Copy to Clipboard", a static toast notification can feel disconnected from the trigger. Immediate, in-place feedback (icon swap + color change) creates a more delightful and direct confirmation.
+**Action:** Implement a 2-second state toggle that swaps the action icon (e.g. `ContentCopy` -> `Done`) and tints it success green `Color(0xFF4CAF50)` upon completion.
