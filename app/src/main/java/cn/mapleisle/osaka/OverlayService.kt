@@ -15,6 +15,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
@@ -25,7 +27,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -44,6 +51,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import cn.mapleisle.osaka.data.HistoryManager
 import io.noties.markwon.Markwon
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.io.File
 
 class OverlayService : LifecycleService() {
@@ -109,6 +118,11 @@ class OverlayService : LifecycleService() {
         val historyFiles = remember { mutableStateListOf<File>() }
         var showHistoryDropdown by remember { mutableStateOf(false) }
 
+        // Palette UX additions
+        val clipboardManager = LocalClipboardManager.current
+        val scope = rememberCoroutineScope()
+        var isCopied by remember { mutableStateOf(false) }
+
         // Load initial history
         LaunchedEffect(Unit) {
             val files = HistoryManager.getHistoryFiles(this@OverlayService)
@@ -161,6 +175,7 @@ class OverlayService : LifecycleService() {
                         .height(4.dp)
                         .align(Alignment.CenterHorizontally)
                         .background(Color.LightGray.copy(alpha = 0.5f), RoundedCornerShape(2.dp))
+                        .semantics { contentDescription = "Window Drag Handle" }
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -233,6 +248,24 @@ class OverlayService : LifecycleService() {
                             }
                         }
                     }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    // Copy Button
+                    IconButton(onClick = {
+                        clipboardManager.setText(AnnotatedString(displayContent))
+                        isCopied = true
+                        scope.launch {
+                            delay(2000)
+                            isCopied = false
+                        }
+                    }) {
+                        Icon(
+                            imageVector = if (isCopied) Icons.Filled.Done else Icons.Filled.ContentCopy,
+                            contentDescription = if (isCopied) "Copied successfully" else "Copy to clipboard",
+                            tint = if (isCopied) Color(0xFF4CAF50) else Color.White
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -246,6 +279,9 @@ class OverlayService : LifecycleService() {
                         .padding(8.dp)
                         .verticalScroll(scrollState)
                 ) {
+                    val context = LocalContext.current
+                    val markwon = remember(context) { Markwon.create(context) }
+
                     AndroidView(
                         factory = { ctx ->
                             TextView(ctx).apply {
@@ -254,7 +290,6 @@ class OverlayService : LifecycleService() {
                             }
                         },
                         update = { textView ->
-                            val markwon = Markwon.create(textView.context)
                             markwon.setMarkdown(textView, displayContent)
                         }
                     )
